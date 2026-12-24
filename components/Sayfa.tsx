@@ -32,7 +32,7 @@ export default function Sayfa({ dil }: { dil: Dil }) {
         adlar={t.sahneler.map((s) => s.ad)}
         hat={t.hat}
         balon={t.balon}
-        dil={<Link className="dil" href={t.menu.dilHref} hrefLang={oteki} lang={oteki}>{t.menu.dil}</Link>}
+        dil={<Link className="dil" href={t.menu.dilHref} hrefLang={oteki} lang={oteki} aria-label={t.menu.dil}>{oteki.toUpperCase()}</Link>}
       >
         {DURAKLAR.map((d, i) => {
           const s = t.sahneler.find((x) => x.id === d.id);

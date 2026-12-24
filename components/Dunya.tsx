@@ -9,7 +9,7 @@ const SON = DURAKLAR.length - 1;
 
 type Ozellik = {
   adlar: string[];
-  hat: { ad: string; siteler: string; son: string; bas: string; korna: string; duraklar: string; kalk: string };
+  hat: { menu: string; projeler: string; siteler: string; iletisim: string; son: string; bas: string; korna: string; duraklar: string; kalk: string };
   balon: string;
   dil: ReactNode;
   children: ReactNode;
@@ -27,10 +27,9 @@ export default function Dunya({ adlar, hat, balon, dil, children }: Ozellik) {
 
   useEffect(() => {
     const k = kok.current!, s = serit.current!;
-    const sayac = Array.from(document.querySelectorAll<HTMLElement>(".capa, #siteler, #iletisim"));
     if (!matchMedia("(scripting: enabled) and (prefers-reduced-motion: no-preference)").matches) {
       // Hareketsiz görünümde panolar alt alta, sadece menüyü güncelle
-      const say = () => setMenu(Math.max(0, sayac.filter((e) => e.getBoundingClientRect().top < innerHeight / 2).length - 1));
+      const say = () => setMenu(["siteler", "iletisim"].filter((n) => document.getElementById(n)!.getBoundingClientRect().top < innerHeight / 2).length);
       addEventListener("scroll", say, { passive: true });
       return () => removeEventListener("scroll", say);
     }
@@ -84,7 +83,7 @@ export default function Dunya({ adlar, hat, balon, dil, children }: Ozellik) {
       const yakin = Math.round(konum);
       if (yakin !== son) { son = yakin; setDurak(yakin); }
       const orta = innerHeight / 2, ust = (id: string) => document.getElementById(id)!.getBoundingClientRect().top < orta;
-      setMenu(ust("iletisim") ? SON + 2 : ust("siteler") ? SON + 1 : yakin);
+      setMenu(ust("iletisim") ? 2 : ust("siteler") ? 1 : 0);
       const b = Math.abs(konum - yakin) < 0.03;
       if (b !== bekler) { bekler = b; setMola(b); }
       kare = Math.abs(h - konum) > 0.0003 || Math.abs(hiz) > 0.002 ? requestAnimationFrame(ciz) : 0;
@@ -132,14 +131,15 @@ export default function Dunya({ adlar, hat, balon, dil, children }: Ozellik) {
 
   return (
     <>
-      <nav className="hat" aria-label={hat.duraklar} style={{ "--n": duraklar.length } as CSSProperties}>
-        <ol>
-          {duraklar.map((d, i) => (
-            <li key={d.id}>
-              <a href={`#${d.id}`} aria-current={i === menu ? "true" : undefined}>{d.ad}</a>
-            </li>
-          ))}
-        </ol>
+      <nav className="ust" aria-label={hat.menu}>
+        <a className="ust-ev" href="#kalkis" aria-label="Hikmet Karsen">
+          <picture>
+            <img src="/dolmus-ikon.svg" alt="" width={38} height={38} />
+          </picture>
+        </a>
+        <a href="#musait" aria-current={menu === 0 ? "true" : undefined}>{hat.projeler}</a>
+        <a href="#siteler" aria-current={menu === 1 ? "true" : undefined}>{hat.siteler}</a>
+        <a className="ust-iletisim" href="#iletisim">{hat.iletisim}</a>
         {dil}
       </nav>
 

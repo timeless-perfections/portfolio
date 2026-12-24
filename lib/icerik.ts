@@ -17,7 +17,7 @@ type Icerik = {
   sahneler: Sahne[];
   balon: string;
   kart: { seviye: string; sehir: string };
-  hat: { ad: string; siteler: string; son: string; bas: string; korna: string; duraklar: string; kalk: string };
+  hat: { menu: string; projeler: string; siteler: string; iletisim: string; son: string; bas: string; korna: string; duraklar: string; kalk: string };
   siteler: { baslik: string; giris: string; ac: string; liste: Site[] };
   eski: { baslik: string; isimler: string[] };
   hakkinda: { baslik: string; metin: string[] };
@@ -41,7 +41,7 @@ export const icerik: Record<Dil, Icerik> = {
     giris: "Oyun, mobil uygulama ve işletme yazılımı yapıyorum. Diyarbakır'da yaşıyorum, bilgisayar mühendisliği okuyorum.",
     balon: "Müsait bi' yerde!",
     kart: { seviye: "Altın kart", sehir: "Malatya" },
-    hat: { ad: "Hat", siteler: "Siteler", son: "Son durak", bas: "Kalkış", korna: "Korna çal", duraklar: "Duraklar", kalk: "Dolmuş kalkıyor, aşağı kaydır." },
+    hat: { menu: "Menü", projeler: "Projeler", siteler: "Siteler", iletisim: "İletişim", son: "Son durak", bas: "Kalkış", korna: "Korna çal", duraklar: "Duraklar", kalk: "Dolmuş kalkıyor, aşağı kaydır." },
     sahneler: [
       {
         id: "musait",
@@ -122,7 +122,7 @@ export const icerik: Record<Dil, Icerik> = {
     giris: "I make games, mobile apps and business software. I live in Diyarbakır, Turkey, and study computer engineering.",
     balon: "Müsait bi' yerde!",
     kart: { seviye: "Gold card", sehir: "Malatya" },
-    hat: { ad: "Route", siteler: "Client sites", son: "Last stop", bas: "Start", korna: "Honk the horn", duraklar: "Stops", kalk: "The minibus is leaving, scroll down." },
+    hat: { menu: "Menu", projeler: "Projects", siteler: "Client sites", iletisim: "Contact", son: "Last stop", bas: "Start", korna: "Honk the horn", duraklar: "Stops", kalk: "The minibus is leaving, scroll down." },
     sahneler: [
       {
         id: "musait",

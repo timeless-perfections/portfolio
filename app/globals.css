@@ -30,15 +30,13 @@ p { text-wrap: pretty; }
 .atla { position: fixed; z-index: 50; left: 12px; top: -60px; padding: 10px 16px; background: var(--murekkep); color: #fff; }
 .atla:focus { top: 12px; }
 
-/* Hat çizgisi: sayfanın menüsü */
-.hat { position: sticky; top: 0; z-index: 20; height: var(--bar); display: flex; align-items: center; gap: clamp(16px, 2.4vw, 40px); padding: 0 clamp(16px, 2.2vw, 36px); background: #fffaf0; color: #24180f; border-bottom: 3px solid #1f6f98; font-size: 0.95rem; font-weight: 600; }
-.hat ol { flex: 1; display: flex; padding: 0; list-style: none; position: relative; }
-.hat li { flex: 1 1 0; min-width: 0; text-align: center; position: relative; }
-.hat li + li::before { content: ""; position: absolute; top: 8px; right: 50%; width: 100%; height: 3px; background: #1f6f98; }
-.hat a { position: relative; display: block; padding: 21px 4px 0; white-space: nowrap; line-height: 1.3; }
-.hat li a::before { content: ""; position: absolute; z-index: 1; top: 2px; left: 50%; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: #fffaf0; border: 3px solid #1f6f98; transition: background 0.2s, transform 0.3s var(--cik); }
-.hat li a[aria-current]::before { background: var(--turuncu); transform: scale(1.35); }
-.hat .dil { padding: 8px 0; }
+/* Üst menü */
+.ust { position: sticky; top: 0; z-index: 20; height: var(--bar); display: flex; align-items: center; gap: clamp(14px, 2.4vw, 38px); padding: 0 var(--kenar); background: #fffaf0; color: #24180f; font-size: 1.02rem; font-weight: 620; }
+.ust > a { padding: 8px 0; white-space: nowrap; }
+.ust .ust-ev { margin-right: auto; padding: 0; }
+.ust > a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; text-decoration-color: #3f95c4; }
+.ust .ust-iletisim { padding: 5px 15px 6px; background: #ffcf33; border: 2.5px solid #24180f; border-radius: 8px; font-weight: 760; }
+.ust .ust-iletisim:active { transform: scale(0.97); }
 
 /* Dünya. JS yoksa ya da hareket azaltılmışsa panolar alt alta durur. */
 .capa { position: absolute; left: 0; top: calc(var(--i) * (100svh - var(--bar))); }
@@ -172,7 +170,7 @@ p { text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) {
   .ac { transition: text-underline-offset 0.2s ease-out; }
   .site a:hover .ac { text-underline-offset: 9px; }
-  .dil:hover, .eposta:hover, .github:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .ust > a:not(.ust-iletisim, .ust-ev):hover, .eposta:hover, .github:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 }
 
 .alt-bilgi { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(48px, 8vw, 140px); padding: clamp(96px, 17vh, 200px) var(--kenar) 0; }
@@ -201,11 +199,9 @@ p { text-wrap: pretty; }
 
 /* Telefon ve dik ekran: dünya üstte, yazı altta */
 @media (max-width: 860px), (max-aspect-ratio: 1/1) {
-  :root { --bar: 50px; }
-  .hat { padding: 0 14px; gap: 14px; }
-  .hat li a { font-size: 0; padding: 0; height: 30px; }
-  .hat li a::before { top: 8px; width: 13px; height: 13px; margin-left: -6.5px; }
-  .hat li + li::before { top: 13px; }
+  :root { --bar: 52px; }
+  .ust { padding: 0 14px; gap: clamp(11px, 3.6vw, 22px); font-size: 0.96rem; }
+  .ust .ust-iletisim { padding: 3px 10px 4px; }
   .dunya { --dh: calc(56svh - var(--bar)); }
   .pano { height: auto; min-height: calc(100svh - var(--bar)); padding-top: var(--dh); background: var(--zemin-pano); }
   .resim, .acilis .kale { height: auto; right: -30vw; }
