@@ -1,6 +1,7 @@
 export type Dil = "tr" | "en";
 
-export const EPOSTA = "timelessperfections@gmail.com";
+// Yeni kurumsal adres açılınca buraya yazılacak, iletişim bölümünde kendiliğinden görünür.
+export const EPOSTA: string | null = null;
 export const GITHUB = "https://github.com/timeless-perfections";
 
 export type SahneId = "musait" | "ord" | "taksi" | "otel" | "taletrails" | "relief";
@@ -20,7 +21,7 @@ type Icerik = {
   siteler: { baslik: string; giris: string; ac: string; liste: Site[] };
   eski: { baslik: string; isimler: string[] };
   hakkinda: { baslik: string; metin: string[] };
-  iletisim: { baslik: string; metin: string };
+  iletisim: { baslik: string; metin: string; gecici: string };
 };
 
 const adres = {
@@ -111,7 +112,7 @@ export const icerik: Record<Dil, Icerik> = {
         "Telefon uygulamalarında Flutter ve React Native, sitelerde Next.js, arka tarafta PostgreSQL ve Supabase kullanıyorum. Oyunu TypeScript ve Three.js ile yazdım.",
       ],
     },
-    iletisim: { baslik: "Bana yaz", metin: "Aklında bir uygulama, oyun ya da işletmen için bir site varsa anlat, bakalım." },
+    iletisim: { baslik: "Bana yaz", metin: "Aklında bir uygulama, oyun ya da işletmen için bir site varsa anlat, bakalım.", gecici: "E-posta adresimi yeniliyorum. O zamana kadar GitHub profilimden bana ulaşabilirsin." },
   },
   en: {
     baslik: "Hikmet Karsen | Games, mobile apps and business software",
@@ -192,6 +193,6 @@ export const icerik: Record<Dil, Icerik> = {
         "I use Flutter and React Native for phone apps, Next.js for sites, and PostgreSQL with Supabase behind them. I wrote the game in TypeScript and Three.js.",
       ],
     },
-    iletisim: { baslik: "Write to me", metin: "If you have an app, a game or a site for your business in mind, tell me about it." },
+    iletisim: { baslik: "Write to me", metin: "If you have an app, a game or a site for your business in mind, tell me about it.", gecici: "I am changing my email address. Until then you can reach me through my GitHub profile." },
   },
 };
