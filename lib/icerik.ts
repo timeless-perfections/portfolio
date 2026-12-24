@@ -11,11 +11,12 @@ type Site = { id: string; ad: string; adres: string; metin: string; alt: string 
 type Icerik = {
   baslik: string;
   aciklama: string;
-  menu: { isler: string; siteler: string; iletisim: string; dil: string; dilHref: string; atla: string };
+  menu: { dil: string; dilHref: string; atla: string };
   giris: string;
   sahneler: Sahne[];
   balon: string;
   kart: { seviye: string; sehir: string };
+  hat: { ad: string; siteler: string; son: string; bas: string; korna: string; duraklar: string; kalk: string };
   siteler: { baslik: string; giris: string; ac: string; liste: Site[] };
   eski: { baslik: string; isimler: string[] };
   hakkinda: { baslik: string; metin: string[] };
@@ -35,10 +36,11 @@ export const icerik: Record<Dil, Icerik> = {
     baslik: "Hikmet Karsen | Oyun, mobil uygulama ve işletme yazılımı",
     aciklama:
       "Diyarbakır'dan oyun, mobil uygulama ve işletme yazılımı yapıyorum. Müsait Bi' Yerde, Ord, 44 Taksi, SeaPMS, TaleTrails, Relief ve işletme siteleri.",
-    menu: { isler: "Projeler", siteler: "Siteler", iletisim: "İletişim", dil: "English", dilHref: "/en", atla: "İçeriğe geç" },
+    menu: { dil: "English", dilHref: "/en", atla: "İçeriğe geç" },
     giris: "Oyun, mobil uygulama ve işletme yazılımı yapıyorum. Diyarbakır'da yaşıyorum, bilgisayar mühendisliği okuyorum.",
     balon: "Müsait bi' yerde!",
     kart: { seviye: "Altın kart", sehir: "Malatya" },
+    hat: { ad: "Hat", siteler: "Siteler", son: "Son durak", bas: "Kalkış", korna: "Korna çal", duraklar: "Duraklar", kalk: "Dolmuş kalkıyor, aşağı kaydır." },
     sahneler: [
       {
         id: "musait",
@@ -46,7 +48,7 @@ export const icerik: Record<Dil, Icerik> = {
         metin:
           "Dolmuş kaptanı olduğun bir telefon oyunu. Arkadan para uzatılıyor, üstünü denkleştirip yolcuyu tam yerinde indiriyorsun. İçinde 6 hat, 60 sefer ve 12 yolcu tipi var.",
         durum: "Oynanıyor. Telefon testleri bitince mağazalara çıkacak.",
-        alt: "Boğaz kıyısında bir yol, durakta bekleyen yolcular ve yanaşan mavi dolmuş",
+        alt: "Sabah güneşinde deniz kenarında ahşap bir durak, çınar ağacı ve simit arabası",
       },
       {
         id: "ord",
@@ -54,15 +56,15 @@ export const icerik: Record<Dil, Icerik> = {
         metin:
           "Kafe masasına konan sipariş tableti. Müşteri menüden seçiyor, sipariş mutfağa düşüyor. Garsonu çağırmak ve hesabı istemek de aynı ekranda. Eski iPad'lerde de çalışsın diye ona göre yazdım.",
         durum: "Geliştiriyorum. Tabletteki ekran uygulamanın kendisi.",
-        alt: "Ahşap kaplamalı bir kafede, mermer masanın üstünde Ord menüsünü gösteren tablet",
+        alt: "Yeşil cepheli bir kafenin önünde Ord menüsünü gösteren dev tablet",
       },
       {
-        id: "taksi",
-        ad: "44 Taksi",
+        id: "relief",
+        ad: "Relief",
         metin:
-          "Malatya için taksi çağırma uygulaması. Yolcu haritadan araç çağırıyor, şoför çağrıyı kendi telefonunda görüyor. Çok binen yolcunun kartı bronzdan gümüşe, gümüşten altına geçiyor.",
-        durum: "Yolcu ve şoför tarafının tanıtım sürümü hazır.",
-        alt: "Yağmurdan sonra ıslak yolda farları yanan turuncu taksi, arkada karlı dağlar",
+          "Adet döngüsü takibi. Kadın gününü işliyor, partneri 6 haneli bir kodla bağlanıp o gün nasıl olduğunu görüyor. Partnerin neyi göreceğini kadın seçiyor.",
+        durum: "Özel testte. Gördüğün ekranlar yeni arayüzün tasarımı.",
+        alt: "Pembe akşamüstünde otobüs durağında iki dev telefon, birinde Günaydın Elif, diğerinde Elif bugün iyi yazıyor",
       },
       {
         id: "otel",
@@ -73,20 +75,20 @@ export const icerik: Record<Dil, Icerik> = {
         alt: "Akşam olurken odalarının ışığı sırayla yanan deniz kenarında bir otel",
       },
       {
+        id: "taksi",
+        ad: "44 Taksi",
+        metin:
+          "Malatya için taksi çağırma uygulaması. Yolcu haritadan araç çağırıyor, şoför çağrıyı kendi telefonunda görüyor. Çok binen yolcunun kartı bronzdan gümüşe, gümüşten altına geçiyor.",
+        durum: "Yolcu ve şoför tarafının tanıtım sürümü hazır.",
+        alt: "Yağmurdan sonra akşam mavisinde taksi durağı, turuncu taksi ve arkada karlı dağlar",
+      },
+      {
         id: "taletrails",
         ad: "TaleTrails",
         metin:
           "Çocuklar için Türkçe sesli masal uygulaması. Masal okunurken sırası gelen kelime ekranda renkleniyor, çocuk dinlerken yazıyı da takip ediyor.",
         durum: "Kapalı testte. Gördüğün ekran yeni arayüzün tasarımı.",
-        alt: "Gece ormanında duran bir telefon, ekranında ateş böceği Pırpır'ın masalı",
-      },
-      {
-        id: "relief",
-        ad: "Relief",
-        metin:
-          "Adet döngüsü takibi. Kadın gününü işliyor, partneri 6 haneli bir kodla bağlanıp o gün nasıl olduğunu görüyor. Partnerin neyi göreceğini kadın seçiyor.",
-        durum: "Özel testte. Gördüğün ekranlar yeni arayüzün tasarımı.",
-        alt: "Keten kumaşın önünde iki telefon, birinde Günaydın Elif, diğerinde Elif bugün iyi yazıyor",
+        alt: "Gece ormanında meşe ağacına yaslı dev bir telefon, ekranında ateş böceği Pırpır'ın masalı",
       },
     ],
     siteler: {
@@ -115,10 +117,11 @@ export const icerik: Record<Dil, Icerik> = {
     baslik: "Hikmet Karsen | Games, mobile apps and business software",
     aciklama:
       "I make games, mobile apps and business software in Diyarbakır, Turkey. Müsait Bi' Yerde, Ord, 44 Taksi, SeaPMS, TaleTrails, Relief and client sites.",
-    menu: { isler: "Projects", siteler: "Client sites", iletisim: "Contact", dil: "Türkçe", dilHref: "/", atla: "Skip to content" },
+    menu: { dil: "Türkçe", dilHref: "/", atla: "Skip to content" },
     giris: "I make games, mobile apps and business software. I live in Diyarbakır, Turkey, and study computer engineering.",
     balon: "Müsait bi' yerde!",
     kart: { seviye: "Gold card", sehir: "Malatya" },
+    hat: { ad: "Route", siteler: "Client sites", son: "Last stop", bas: "Start", korna: "Honk the horn", duraklar: "Stops", kalk: "The minibus is leaving, scroll down." },
     sahneler: [
       {
         id: "musait",
@@ -126,7 +129,7 @@ export const icerik: Record<Dil, Icerik> = {
         metin:
           "A phone game where you drive a dolmuş, the Turkish shared minibus. Passengers hand cash forward, you count out the change and drop them where they ask. It has 6 routes, 60 trips and 12 kinds of passenger.",
         durum: "Playable now. It goes to the app stores after testing on real phones.",
-        alt: "A road by the Bosphorus, passengers waiting and a blue minibus pulling up",
+        alt: "A wooden stop by the sea in morning sun, with a plane tree and a simit cart",
       },
       {
         id: "ord",
@@ -134,15 +137,15 @@ export const icerik: Record<Dil, Icerik> = {
         metin:
           "An ordering tablet for café tables. The guest picks from the menu and the order lands in the kitchen. Calling the waiter and asking for the bill happen on the same screen. I wrote it to run on old iPads too.",
         durum: "In development. The screen on the tablet is the real app.",
-        alt: "A tablet showing the Ord menu on a marble table in a wood-panelled café",
+        alt: "A giant tablet showing the Ord menu in front of a green café",
       },
       {
-        id: "taksi",
-        ad: "44 Taksi",
+        id: "relief",
+        ad: "Relief",
         metin:
-          "A taxi app for the city of Malatya. The rider calls a car from the map and the driver sees the call on their own phone. Frequent riders move from a bronze card to silver, then gold.",
-        durum: "A demo of the rider and driver sides is ready.",
-        alt: "An orange taxi with its headlights on, on a wet road with snowy mountains behind",
+          "Period tracking for two. She logs her day, her partner connects with a 6-digit code and sees how she is doing. She chooses what he can see.",
+        durum: "In private testing. The screens shown are the new interface design.",
+        alt: "Two giant phones at a bus stop in pink evening light, her screen and her partner's screen",
       },
       {
         id: "otel",
@@ -153,20 +156,20 @@ export const icerik: Record<Dil, Icerik> = {
         alt: "A seaside hotel at dusk with its room lights coming on one after another",
       },
       {
+        id: "taksi",
+        ad: "44 Taksi",
+        metin:
+          "A taxi app for the city of Malatya. The rider calls a car from the map and the driver sees the call on their own phone. Frequent riders move from a bronze card to silver, then gold.",
+        durum: "A demo of the rider and driver sides is ready.",
+        alt: "A taxi stand at blue hour after rain, an orange taxi and snowy mountains",
+      },
+      {
         id: "taletrails",
         ad: "TaleTrails",
         metin:
           "Audio stories for children, in Turkish. Each word changes colour as it is read, so the child can follow the text while listening.",
         durum: "In closed testing. The screen shown is the new interface design.",
-        alt: "A phone in a night forest showing the story of Pırpır the firefly",
-      },
-      {
-        id: "relief",
-        ad: "Relief",
-        metin:
-          "Period tracking for two. She logs her day, her partner connects with a 6-digit code and sees how she is doing. She chooses what he can see.",
-        durum: "In private testing. The screens shown are the new interface design.",
-        alt: "Two phones in front of linen cloth, showing her screen and her partner's screen",
+        alt: "A giant phone leaning on an oak tree in a night forest, showing the story of Pırpır the firefly",
       },
     ],
     siteler: {

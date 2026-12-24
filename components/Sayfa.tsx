@@ -1,115 +1,131 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
+import { DURAKLAR } from "@/lib/hat";
 import { EPOSTA, GITHUB, icerik, type Dil } from "@/lib/icerik";
-import Akis from "./Akis";
-import Sahneler from "./Sahneler";
+import Dunya from "./Dunya";
+import Resim from "./Resim";
+import SonDurak from "./SonDurak";
 
-const dilimler = [
-  ["musait", "sahil"],
-  ["ord", "kafe"],
-  ["taksi", "taksi"],
-  ["taletrails", "masal"],
-  ["otel", "otel"],
-  ["relief", "relief"],
-] as const;
+// Ateş böcekleri: sol %, üst %, gecikme sn, süre sn
+const bocekler = [
+  [30, 62, 0, 9], [36, 38, 2, 12], [41, 70, 4, 10], [45, 52, 1, 13], [49, 30, 6, 11], [52, 64, 3, 9],
+  [76, 40, 5, 14], [82, 66, 2, 10], [88, 48, 7, 12], [93, 60, 1, 11],
+];
+
+// Resim ölçüleri: yüklenirken sayfa zıplamasın
+const olcu: Record<string, [number, number]> = {
+  ozalper: [1378, 704],
+  karsen: [1457, 827],
+  cezeri: [1389, 770],
+  wammtt: [1389, 772],
+  mdc: [1376, 540],
+};
 
 export default function Sayfa({ dil }: { dil: Dil }) {
   const t = icerik[dil];
-  const adlar = Object.fromEntries(t.sahneler.map((s) => [s.id, s.ad]));
+  const oteki = dil === "tr" ? "en" : "tr";
 
   return (
     <>
-      <a className="atla" href="#projeler">{t.menu.atla}</a>
-      <Akis />
-
-      <header className="giris">
-        <div className="giris-ic">
-          <nav aria-label={dil === "tr" ? "Ana menü" : "Main menu"}>
-            <a href="#projeler">{t.menu.isler}</a>
-            <a href="#siteler">{t.menu.siteler}</a>
-            <a href="#iletisim">{t.menu.iletisim}</a>
-            <Link href={t.menu.dilHref} hrefLang={dil === "tr" ? "en" : "tr"} lang={dil === "tr" ? "en" : "tr"}>
-              {t.menu.dil}
-            </Link>
-          </nav>
-          <div className="vitrin">
-            <ul className="dilimler">
-              {dilimler.map(([id, gorsel]) => (
-                <li key={id}>
-                  <a href={`#${id}`}>
-                    <picture>
-                      <img src={`/s/${gorsel}-d.webp`} alt="" fetchPriority="high" decoding="async" />
-                    </picture>
-                    <span>{adlar[id]}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <div className="ad">
-              <h1>Hikmet Karsen</h1>
-              <p>{t.giris}</p>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <main>
-        <div id="projeler">
-          <Sahneler dil={dil} />
-        </div>
-
-        <section id="siteler" className="siteler" aria-labelledby="siteler-ad">
-          <div className="siteler-bas">
-            <h2 id="siteler-ad">{t.siteler.baslik}</h2>
-            <p>{t.siteler.giris}</p>
-          </div>
-          <ul>
-            {t.siteler.liste.map((s) => (
-              <li key={s.id} className={`site site-${s.id}`}>
-                <a href={s.adres} target="_blank" rel="noopener">
-                  <picture>
-                    <img src={`/site/${s.id}.webp`} alt={s.alt} loading="lazy" decoding="async" />
+      <a className="atla" href="#siteler">{t.menu.atla}</a>
+      <Dunya
+        adlar={t.sahneler.map((s) => s.ad)}
+        hat={t.hat}
+        balon={t.balon}
+        dil={<Link className="dil" href={t.menu.dilHref} hrefLang={oteki} lang={oteki}>{t.menu.dil}</Link>}
+      >
+        {DURAKLAR.map((d, i) => {
+          const s = t.sahneler.find((x) => x.id === d.id);
+          return (
+            <section key={d.id} className={`pano p-${d.id} ton-${d.ton}`} style={{ "--i": i, "--zemin-pano": d.zemin } as CSSProperties} aria-label={s ? s.ad : "Hikmet Karsen"}>
+              <div className="resim">
+                <Resim ad={d.id === "otel" ? "otel-sonuk" : d.resim} alt={s?.alt} once={i < 2} />
+                {d.id === "otel" && <Resim ad="otel" className="isiklar" />}
+                {d.id === "ord" && [2, 3].map((n) => (
+                  <picture key={n}>
+                    <img className={`tablet tablet-${n}`} src={`/d/kafe-${n}.webp`} alt="" loading="lazy" decoding="async" />
                   </picture>
-                  <div>
-                    <h3>{s.ad}</h3>
-                    <p>{s.metin}</p>
-                    <span className="ac">{t.siteler.ac}</span>
-                  </div>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <div className="alt-bilgi">
-            <div>
-              <h2>{t.hakkinda.baslik}</h2>
-              {t.hakkinda.metin.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-            <div>
-              <h2>{t.eski.baslik}</h2>
-              <ul>
-                {t.eski.isimler.map((a) => (
-                  <li key={a}>{a}</li>
                 ))}
-              </ul>
-            </div>
+                {d.id === "taksi" && (
+                  <div className="kart" aria-hidden>
+                    <b>44 Taksi</b>
+                    <span>{t.kart.seviye}</span>
+                    <span>{t.kart.sehir}</span>
+                  </div>
+                )}
+                {d.id === "taletrails" && bocekler.map(([sol, ust, gec, sure]) => (
+                  <i key={sol} className="bocek" style={{ left: `${sol}%`, top: `${ust}%`, animationDelay: `-${gec}s`, animationDuration: `${sure}s` }} />
+                ))}
+              </div>
+              {s ? (
+                <div className="metin">
+                  <h2>
+                    {s.id === "musait" ? (
+                      <picture>
+                        <img src="/oyun/logo.webp" alt={s.ad} width={900} height={584} decoding="async" />
+                      </picture>
+                    ) : s.ad}
+                  </h2>
+                  <p>{s.metin}</p>
+                  <p className="durum">{s.durum}</p>
+                </div>
+              ) : (
+                <div className="acilis">
+                  <h1>Hikmet Karsen</h1>
+                  <Resim ad="sahil-on" className="kale" once />
+                  <div>
+                    <p>{t.giris}</p>
+                  </div>
+                </div>
+              )}
+            </section>
+          );
+        })}
+      </Dunya>
+
+      <main id="siteler" className="siteler" aria-labelledby="siteler-ad">
+        <div className="siteler-bas">
+          <h2 id="siteler-ad">{t.siteler.baslik}</h2>
+          <p>{t.siteler.giris}</p>
+        </div>
+        <ul>
+          {t.siteler.liste.map((s) => (
+            <li key={s.id} className={`site site-${s.id}`}>
+              <a href={s.adres} target="_blank" rel="noopener">
+                <picture>
+                  <img src={`/site/${s.id}.webp`} alt={s.alt} width={olcu[s.id][0]} height={olcu[s.id][1]} loading="lazy" decoding="async" />
+                </picture>
+                <div>
+                  <h3>{s.ad}</h3>
+                  <p>{s.metin}</p>
+                  <span className="ac">{t.siteler.ac}</span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className="alt-bilgi">
+          <div>
+            <h2>{t.hakkinda.baslik}</h2>
+            {t.hakkinda.metin.map((p) => <p key={p}>{p}</p>)}
           </div>
-        </section>
+          <div>
+            <h2>{t.eski.baslik}</h2>
+            <ul>
+              {t.eski.isimler.map((a) => <li key={a}>{a}</li>)}
+            </ul>
+          </div>
+        </div>
       </main>
 
-      <footer id="iletisim" className="iletisim">
-        <div className="iletisim-metin">
-          <h2>{t.iletisim.baslik}</h2>
+      <SonDurak tabela={t.hat.son}>
+        <h2>{t.iletisim.baslik}</h2>
+        <div>
           <p>{t.iletisim.metin}</p>
           <a className="eposta" href={`mailto:${EPOSTA}`}>{EPOSTA}</a>
           <a className="github" href={GITHUB} target="_blank" rel="me noopener">GitHub</a>
         </div>
-        <div className="yol" aria-hidden>
-          <picture>
-            <img className="son-dolmus" src="/oyun/dolmus.webp" alt="" width={974} height={614} loading="lazy" decoding="async" />
-          </picture>
-        </div>
-      </footer>
+      </SonDurak>
     </>
   );
 }
