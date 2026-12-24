@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ADIM, DURAKLAR, MOLA, YOL, YOLCULAR } from "@/lib/hat";
+import { ADIM, DURAKLAR, YOLCULAR } from "@/lib/hat";
 
 const kis = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const yumusak = (t: number) => t * t * (3 - 2 * t);
+// Durakta yavaşlar ama hiç donmaz: kaydırdıkça ekranda hep bir şey hareket eder
+const yol = (t: number) => 0.3 * t + 0.7 * t * t * t * (t * (6 * t - 15) + 10);
 const SON = DURAKLAR.length - 1;
 
 type Ozellik = {
@@ -33,72 +34,101 @@ export default function Dunya({ adlar, hat, balon, dil, children }: Ozellik) {
       addEventListener("scroll", say, { passive: true });
       return () => removeEventListener("scroll", say);
     }
+    const bul = <E extends HTMLElement>(q: string) => k.querySelector<E>(q)!;
     const agaclar = Array.from(k.querySelectorAll<HTMLElement>("[data-agac]"));
-    const panolar = Array.from(k.querySelectorAll<HTMLElement>(".pano")), dolmus = k.querySelector<HTMLElement>(".dolmus")!;
+    const panolar = Array.from(k.querySelectorAll<HTMLElement>(".pano"));
     const bekleyenler = Array.from(k.querySelectorAll<HTMLElement>("[data-sira]"));
-    let olcu = 0;
-    let kare = 0, konum = -1, once = 0, hiz = 0, son = -1, bekler = true;
+    const dolmus = bul(".dolmus"), govde = bul(".govde"), gece = bul(".gece"), far = bul(".far"), parilti = bul(".kart i");
 
-    const hedef = () => {
-      const u = innerHeight * ADIM;
-      const y = kis(-k.getBoundingClientRect().top / u, 0, SON + 0.4);
-      const i = Math.floor(y), kal = y - i, m = MOLA / ADIM;
-      // Durakta bekle, sonra yumuşak kalkışla bir sonrakine git
-      const yol = i >= SON ? 0 : yumusak(kis((kal - m) / (1 - m)));
-      return Math.min(SON, i + yol);
-    };
-    const ciz = () => {
-      const h = hedef();
-      if (konum < 0) konum = h;
-      konum += (h - konum) * 0.16;
-      if (Math.abs(h - konum) < 0.0004) konum = h;
-      hiz += ((konum - once) * 60 - hiz) * 0.2;
-      once = konum;
-      const w = s.offsetWidth, vw = k.clientWidth, d = w - vw, adim = w * 0.95;
-      // Pano ekrandan genişse yazı ve asıl nesne görünsün diye biraz sağa kay
-      const dar = vw <= 860 || vw <= innerHeight;
-      const kaylar = DURAKLAR.map((n) =>
-        dar ? kis(n.odak * w - vw * 0.62, w * 0.04, w * 0.99 - vw) : d > 0 ? w * 0.04 + Math.max(0, d - w * 0.047) * 0.6 : d * 0.5,
+    // Ölçüler sadece boyut değişince alınır; kaydırırken sayfa hiç ölçülmez
+    let w = 0, vw = 0, vh = 0, ust = 0, adim = 0, kaylar: number[] = [], siteler = 0, iletisim = 0;
+    const olc = () => {
+      vw = k.clientWidth;
+      vh = innerHeight;
+      w = s.offsetWidth;
+      adim = w * 0.95;
+      const sayfa = (e: Element) => e.getBoundingClientRect().top + scrollY;
+      ust = sayfa(k);
+      siteler = sayfa(document.getElementById("siteler")!);
+      iletisim = sayfa(document.getElementById("iletisim")!);
+      const d = w - vw, dar = vw <= 860 || vw <= vh;
+      kaylar = DURAKLAR.map((n) =>
+        dar ? kis(n.odak * w - vw * 0.62, w * 0.04, w * 0.99 - vw) : d > 0 ? w * 0.04 + Math.max(0, d - w * 0.047) * 0.6 : w * 0.03,
       );
+      // Dar ekranda yolcular dolmuşun hemen önünde beklesin
+      const on = dolmus.offsetLeft + dolmus.offsetWidth + 2;
+      panolar.forEach((p, n) => p.style.setProperty("--kay", `${Math.round(Math.max(0, kaylar[n]))}px`));
+      bekleyenler.forEach((y) => {
+        const n = Number(y.dataset.durak);
+        y.style.left = dar ? `${n * adim + kaylar[n] + on + Number(y.dataset.sira) * 30}px` : "";
+      });
+    };
+
+    let kare = 0, konum = -1, onceki = 0, zaman = 0, son = -1, bekler = true, sonMenu = -1, sonIsik = -1, sonEkran = -1, sonGece = -1;
+    const ciz = (simdi: number) => {
+      const dt = Math.min(50, zaman ? simdi - zaman : 16);
+      zaman = simdi;
+      const ham = kis((scrollY - ust) / (vh * ADIM), 0, SON), n = Math.min(SON, Math.floor(ham));
+      const h = Math.min(SON, n + yol(ham - n));
+      if (konum < 0) konum = onceki = h;
+      konum += (h - konum) * (1 - Math.exp(-dt / 65));
+      if (Math.abs(h - konum) < 0.0004) konum = h;
+      const hiz = ((konum - onceki) * 1000) / dt;
+      onceki = konum;
+
       const i = Math.floor(konum), f = konum - i, j = Math.min(SON, i + 1);
       const x = kis(konum * adim + kaylar[i] * (1 - f) + kaylar[j] * f, 0, SON * adim + w - vw);
       s.style.transform = `translate3d(${-x}px,0,0)`;
       for (const a of agaclar) {
-        const yer = (Number(a.dataset.agac) + 1) * adim + w * 0.03 - x - vw / 2;
-        a.style.transform = `translate3d(${vw / 2 + yer * 2.4}px,0,0) translateX(-50%)`;
+        const yer = ((Number(a.dataset.agac) + 1) * adim + w * 0.03 - x - vw / 2) * 2.4;
+        const icerde = Math.abs(yer) < vw * 0.5 + vh;
+        a.style.visibility = icerde ? "visible" : "hidden";
+        if (icerde) a.style.transform = `translate3d(${vw / 2 + yer}px,0,0) translateX(-50%)`;
       }
-      const g = DURAKLAR[i].gece * (1 - f) + DURAKLAR[j].gece * f;
-      if (w !== olcu) {
-        olcu = w;
-        panolar.forEach((p, n) => p.style.setProperty("--kay", `${Math.round(Math.max(0, kaylar[n]))}px`));
-        // Dar ekranda yolcular dolmuşun hemen önünde beklesin
-        const on = dar ? dolmus.offsetLeft + dolmus.offsetWidth + 2 : 0;
-        bekleyenler.forEach((y) => (y.style.left = dar ? `${Number(y.dataset.durak) * adim + kaylar[Number(y.dataset.durak)] + on + Number(y.dataset.sira) * 30}px` : ""));
+      govde.style.transform = `rotate(${(kis(hiz, -1, 1) * -1.3).toFixed(2)}deg)`;
+      const g = Math.round((DURAKLAR[i].gece * (1 - f) + DURAKLAR[j].gece * f) * 50) / 50;
+      if (g !== sonGece) {
+        sonGece = g;
+        gece.style.opacity = String(g);
+        far.style.opacity = String(g * 0.75);
       }
-      k.style.setProperty("--gece", g.toFixed(3));
-      k.style.setProperty("--hiz", kis(Math.abs(hiz) / 1.4).toFixed(3));
-      k.style.setProperty("--yat", kis(hiz, -1, 1).toFixed(3));
-      const u = innerHeight * ADIM, y = -k.getBoundingClientRect().top / u, t = y - Math.floor(y);
-      s.style.setProperty("--d", kis(t / (MOLA / ADIM)).toFixed(3));
+
       const yakin = Math.round(konum);
-      if (yakin !== son) { son = yakin; setDurak(yakin); }
-      const orta = innerHeight / 2, ust = (id: string) => document.getElementById(id)!.getBoundingClientRect().top < orta;
-      setMenu(ust("iletisim") ? 2 : ust("siteler") ? 1 : 0);
-      const b = Math.abs(konum - yakin) < 0.03;
+      const evre = kis((ham - yakin + 0.12) / 0.45);
+      if (yakin !== son) {
+        son = yakin;
+        setDurak(yakin);
+        // Sıradaki resimler görünmeden önce açılsın
+        for (const p of [panolar[yakin + 1], panolar[yakin + 2]]) p?.querySelectorAll("img").forEach((r) => r.decode().catch(() => {}));
+      }
+      const b = Math.abs(konum - yakin) < 0.13;
       if (b !== bekler) { bekler = b; setMola(b); }
-      kare = Math.abs(h - konum) > 0.0003 || Math.abs(hiz) > 0.002 ? requestAnimationFrame(ciz) : 0;
+      const isik = yakin < 4 ? 0 : yakin > 4 ? 6 : Math.round(evre * 6);
+      if (isik !== sonIsik) { sonIsik = isik; panolar[4].dataset.isik = String(isik); }
+      const ekran = yakin === 2 ? (evre > 0.72 ? 2 : evre > 0.42 ? 1 : 0) : 0;
+      if (ekran !== sonEkran) { sonEkran = ekran; panolar[2].dataset.ekran = String(ekran); }
+      if (yakin === 5) parilti.style.transform = `translate3d(${(evre * 2 - 1) * 70}%,0,0)`;
+      const m = scrollY > iletisim - vh / 2 ? 2 : scrollY > siteler - vh / 2 ? 1 : 0;
+      if (m !== sonMenu) { sonMenu = m; setMenu(m); }
+
+      if (konum !== h || Math.abs(hiz) > 0.002) kare = requestAnimationFrame(ciz);
+      else { kare = 0; zaman = 0; }
     };
     const iste = () => { if (!kare) kare = requestAnimationFrame(ciz); };
     const yukle = () => k.querySelectorAll("img").forEach((r) => (r.loading = "eager"));
+    const boy = new ResizeObserver(() => { olc(); iste(); });
 
-    ciz();
+    olc();
+    boy.observe(document.body);
+    iste();
     addEventListener("scroll", iste, { passive: true });
-    addEventListener("resize", iste);
+    addEventListener("resize", olc);
     if (document.readyState === "complete") yukle(); else addEventListener("load", yukle);
     return () => {
       cancelAnimationFrame(kare);
+      boy.disconnect();
       removeEventListener("scroll", iste);
-      removeEventListener("resize", iste);
+      removeEventListener("resize", olc);
       removeEventListener("load", yukle);
     };
   }, []);
@@ -143,7 +173,7 @@ export default function Dunya({ adlar, hat, balon, dil, children }: Ozellik) {
         {dil}
       </nav>
 
-      <div className="dunya" ref={kok} style={{ "--zemin-durak": DURAKLAR[durak].zemin, "--adim": ADIM, "--yol": YOL } as CSSProperties} data-durak={durak}>
+      <div className="dunya" ref={kok} style={{ "--zemin-durak": DURAKLAR[durak].zemin, "--adim": ADIM } as CSSProperties} data-durak={durak}>
         {DURAKLAR.map((d, i) => (
           <span key={d.id} id={d.id} className="capa" style={{ "--i": i } as CSSProperties} />
         ))}
@@ -170,6 +200,9 @@ export default function Dunya({ adlar, hat, balon, dil, children }: Ozellik) {
                     <img className={`koltuk koltuk-${y.koltuk}`} data-icerde={yolcudaMi(y) || undefined} src={`/oyun/${y.ad}.webp`} alt="" decoding="async" />
                   </picture>
                 ))}
+                <picture>
+                  <img className="kaporta gece" src="/oyun/dolmus-gece.webp" alt="" width={974} height={614} decoding="async" />
+                </picture>
               </span>
             </button>
             <button type="button" className="tabela" aria-expanded={liste} aria-controls="durak-listesi" onClick={() => setListe((v) => !v)}>
@@ -211,7 +244,7 @@ function Yolcu({ ad, durak, yer, sira, gorunur }: { ad: string; durak: number; y
         alt=""
         loading="lazy"
         decoding="async"
-        style={{ "--i": durak, "--yer": yer } as CSSProperties}
+        style={{ "--i": durak, "--yer": yer, "--isik": 1 - 0.28 * DURAKLAR[durak].gece } as CSSProperties}
       />
     </picture>
   );

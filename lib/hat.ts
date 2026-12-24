@@ -22,6 +22,4 @@ export const YOLCULAR = [
   { ad: "firinci", bin: 5, in: 7, yer: 41, koltuk: 1 },
 ];
 
-export const YOL = 0.85; // iki durak arası, ekran yüksekliği cinsinden
-export const MOLA = 0.6; // durakta bekleme
-export const ADIM = YOL + MOLA;
+export const ADIM = 1.15; // iki durak arası, ekran yüksekliği cinsinden

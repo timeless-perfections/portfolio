@@ -40,7 +40,11 @@ export default function Sayfa({ dil }: { dil: Dil }) {
             <section key={d.id} className={`pano p-${d.id} ton-${d.ton}`} style={{ "--i": i, "--zemin-pano": d.zemin } as CSSProperties} aria-label={s ? s.ad : "Hikmet Karsen"}>
               <div className="resim">
                 <Resim ad={d.id === "otel" ? "otel-sonuk" : d.resim} alt={s?.alt} once={i < 2} />
-                {d.id === "otel" && <Resim ad="otel" className="isiklar" />}
+                {d.id === "otel" && [0, 1, 2, 3, 4, 5].map((n) => (
+                  <picture key={n}>
+                    <img className="isik" src={`/d/isik-${n}.webp`} alt="" loading="lazy" decoding="async" style={{ "--n": n } as CSSProperties} />
+                  </picture>
+                ))}
                 {d.id === "ord" && [2, 3].map((n) => (
                   <picture key={n}>
                     <img className={`tablet tablet-${n}`} src={`/d/kafe-${n}.webp`} alt="" loading="lazy" decoding="async" />
@@ -48,6 +52,7 @@ export default function Sayfa({ dil }: { dil: Dil }) {
                 ))}
                 {d.id === "taksi" && (
                   <div className="kart" aria-hidden>
+                    <i />
                     <b>44 Taksi</b>
                     <span>{t.kart.seviye}</span>
                     <span>{t.kart.sehir}</span>
