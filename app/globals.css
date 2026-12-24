@@ -238,14 +238,14 @@ p { text-wrap: pretty; }
 @media (max-width: 860px), (max-aspect-ratio: 1/1) {
   .son { height: calc(100svh - var(--bar)); --dh: calc(58svh); }
   .son-resim { right: -4vw; width: calc(var(--dh) * 16 / 9); }
-  .son { background: linear-gradient(#cfdfe2, #f3dfb4 48%); }
-  .son-resim { -webkit-mask-image: linear-gradient(transparent, #000 26%); mask-image: linear-gradient(transparent, #000 26%); }
+  .son { background: #cfdee0; }
+  .son-resim { -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
   .son h2 { font-size: min(21vw, 12svh); font-stretch: 112%; }
   .github { display: table; margin-left: 0; }
-  .son .dolmus { left: 47%; width: calc(var(--dh) * 0.55); }
+  .son .dolmus { left: 57%; width: calc(var(--dh) * 0.55); }
   .son .tabela { left: 15%; }
   .inen-4, .inen-0 { display: none !important; }
-  .inen-1 { left: 83%; }
+  .inen-1 { left: 88.5%; } .inen-2 { left: 92.5%; } .inen-3 { display: none !important; }
 }
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) {
   .metin p, .acilis p { font-size: 0.98rem; line-height: 1.32; margin-top: 0.5em; }
