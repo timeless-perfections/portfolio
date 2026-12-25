@@ -54,7 +54,7 @@ export const icerik: Record<Dil, Icerik> = {
         id: "ord",
         ad: "Ord",
         metin:
-          "Kafe masasına konan sipariş tableti. Müşteri menüden seçiyor, sipariş mutfağa düşüyor. Garsonu çağırmak ve hesabı istemek de aynı ekranda. Eski iPad'lerde de çalışsın diye ona göre yazdım.",
+          "Kafe masasına konan sipariş tableti. Müşteri menüden seçiyor, sipariş mutfağa düşüyor. Garsonu çağırmak ve hesabı istemek de aynı ekranda. Masadaki cihaz, Ord için yazdığım özel yazılımla çalışıyor.",
         durum: "Geliştiriyorum. Tabletteki ekran uygulamanın kendisi.",
         alt: "Yeşil cepheli bir kafenin önünde Ord menüsünü gösteren dev tablet",
       },
@@ -135,7 +135,7 @@ export const icerik: Record<Dil, Icerik> = {
         id: "ord",
         ad: "Ord",
         metin:
-          "An ordering tablet for café tables. The guest picks from the menu and the order lands in the kitchen. Calling the waiter and asking for the bill happen on the same screen. I wrote it to run on old iPads too.",
+          "An ordering tablet for café tables. The guest picks from the menu and the order lands in the kitchen. Calling the waiter and asking for the bill happen on the same screen. The device on the table runs custom software I wrote for Ord.",
         durum: "In development. The screen on the tablet is the real app.",
         alt: "A giant tablet showing the Ord menu in front of a green café",
       },
