@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ADIM, DURAKLAR, YOLCULAR } from "@/lib/hat";
+import { DURAKLAR, YOLCULAR } from "@/lib/hat";
 
 const kis = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 // Durakta yavaşlar ama hiç donmaz: kaydırdıkça ekranda hep bir şey hareket eder
@@ -40,15 +40,23 @@ export default function Dunya({ adlar, hat, balon, dil, children }: Ozellik) {
     const bekleyenler = Array.from(k.querySelectorAll<HTMLElement>("[data-sira]"));
     const dolmus = bul(".dolmus"), govde = bul(".govde"), gece = bul(".gece"), far = bul(".far"), parilti = bul(".kart i");
 
+    const capalar = Array.from(k.querySelectorAll<HTMLElement>(".capa"));
+    // Dokunmatikte sayfa her durakta durur; duraktaki gösteri kaydırmayla değil süreyle ilerler
+    const dokunmatik = matchMedia("(hover: none) and (pointer: coarse)").matches;
+    let varis = 0;
+
     // Ölçüler sadece boyut değişince alınır; kaydırırken sayfa hiç ölçülmez
-    let w = 0, vw = 0, vh = 0, ust = 0, adim = 0, kaylar: number[] = [], siteler = 0, iletisim = 0;
+    let w = 0, vw = 0, vh = 0, aralik = 1, ust = 0, adim = 0, kaylar: number[] = [], siteler = 0, iletisim = 0;
     const olc = () => {
       vw = k.clientWidth;
       vh = innerHeight;
+      // Durak arası CSS'ten okunur: innerHeight telefonda adres çubuğu gizlenince değişir ve duraklar kayar
+      aralik = capalar[1].offsetTop - capalar[0].offsetTop;
       w = s.offsetWidth;
       adim = w * 0.95;
       const sayfa = (e: Element) => e.getBoundingClientRect().top + scrollY;
-      ust = sayfa(k);
+      // Dünya sayfada menünün altında başlar: menü payı düşülmezse duraklar biraz erken biter
+      ust = sayfa(k) - parseFloat(getComputedStyle(bul(".ekran")).top);
       siteler = sayfa(document.getElementById("siteler")!);
       iletisim = sayfa(document.getElementById("iletisim")!);
       const d = w - vw, dar = vw <= 860 || vw <= vh;
@@ -68,7 +76,7 @@ export default function Dunya({ adlar, hat, balon, dil, children }: Ozellik) {
     const ciz = (simdi: number) => {
       const dt = Math.min(50, zaman ? simdi - zaman : 16);
       zaman = simdi;
-      const ham = kis((scrollY - ust) / (vh * ADIM), 0, SON), n = Math.min(SON, Math.floor(ham));
+      const ham = kis((scrollY - ust) / aralik, 0, SON), n = Math.min(SON, Math.floor(ham));
       const h = Math.min(SON, n + yol(ham - n));
       if (konum < 0) konum = onceki = h;
       konum += (h - konum) * (1 - Math.exp(-dt / 65));
@@ -94,13 +102,15 @@ export default function Dunya({ adlar, hat, balon, dil, children }: Ozellik) {
       }
 
       const yakin = Math.round(konum);
-      const evre = kis((ham - yakin + 0.12) / 0.45);
       if (yakin !== son) {
         son = yakin;
+        varis = simdi;
         setDurak(yakin);
       }
       const b = Math.abs(konum - yakin) < 0.13;
       if (b !== bekler) { bekler = b; setMola(b); }
+      const gosteri = dokunmatik && (yakin === 2 || yakin === 4 || yakin === 5);
+      const evre = dokunmatik ? kis((simdi - varis - 500) / 3200) : kis((ham - yakin + 0.12) / 0.45);
       const isik = yakin < 4 ? 0 : yakin > 4 ? 6 : Math.round(evre * 6);
       if (isik !== sonIsik) { sonIsik = isik; panolar[4].dataset.isik = String(isik); }
       const ekran = yakin === 2 ? (evre > 0.72 ? 2 : evre > 0.42 ? 1 : 0) : 0;
@@ -109,10 +119,23 @@ export default function Dunya({ adlar, hat, balon, dil, children }: Ozellik) {
       const m = scrollY > iletisim - vh / 2 ? 2 : scrollY > siteler - vh / 2 ? 1 : 0;
       if (m !== sonMenu) { sonMenu = m; setMenu(m); }
 
-      if (konum !== h || Math.abs(hiz) > 0.002) kare = requestAnimationFrame(ciz);
+      if (konum !== h || Math.abs(hiz) > 0.002 || (gosteri && evre < 1)) kare = requestAnimationFrame(ciz);
       else { kare = 0; zaman = 0; }
     };
     const iste = () => { if (!kare) kare = requestAnimationFrame(ciz); };
+    // Kısa fiske de sonraki durağa götürür; tarayıcı tek başına bırakınca eski durağa geri dönüyordu
+    let parmakY = 0, kalkan = -1;
+    const bas = (e: TouchEvent) => {
+      const d = (scrollY - ust) / aralik;
+      kalkan = e.touches.length === 1 && d > -0.5 && Math.abs(d - Math.round(d)) < 0.2 ? Math.round(d) : -1;
+      parmakY = e.touches[0].clientY;
+    };
+    const birak = (e: TouchEvent) => {
+      const cekme = parmakY - e.changedTouches[0].clientY;
+      const hedef = kalkan + Math.sign(cekme);
+      if (kalkan < 0 || kalkan > SON || hedef < 0 || hedef > SON || Math.abs(cekme) < 24 || Math.abs(cekme) > aralik) return;
+      scrollTo({ top: capalar[hedef].getBoundingClientRect().top + scrollY, behavior: "smooth" });
+    };
     const yukle = () => k.querySelectorAll("img").forEach((r) => (r.loading = "eager"));
     const boy = new ResizeObserver(() => { olc(); iste(); });
 
@@ -121,6 +144,10 @@ export default function Dunya({ adlar, hat, balon, dil, children }: Ozellik) {
     iste();
     addEventListener("scroll", iste, { passive: true });
     addEventListener("resize", olc);
+    if (dokunmatik) {
+      addEventListener("touchstart", bas, { passive: true });
+      addEventListener("touchend", birak, { passive: true });
+    }
     if (document.readyState === "complete") yukle(); else addEventListener("load", yukle);
     return () => {
       cancelAnimationFrame(kare);
@@ -128,6 +155,8 @@ export default function Dunya({ adlar, hat, balon, dil, children }: Ozellik) {
       removeEventListener("scroll", iste);
       removeEventListener("resize", olc);
       removeEventListener("load", yukle);
+      removeEventListener("touchstart", bas);
+      removeEventListener("touchend", birak);
     };
   }, []);
 
@@ -171,7 +200,7 @@ export default function Dunya({ adlar, hat, balon, dil, children }: Ozellik) {
         {dil}
       </nav>
 
-      <div className="dunya" ref={kok} style={{ "--zemin-durak": DURAKLAR[durak].zemin, "--adim": ADIM } as CSSProperties} data-durak={durak}>
+      <div className="dunya" ref={kok} style={{ "--zemin-durak": DURAKLAR[durak].zemin } as CSSProperties} data-durak={durak}>
         {DURAKLAR.map((d, i) => (
           <span key={d.id} id={d.id} className="capa" style={{ "--i": i } as CSSProperties} />
         ))}

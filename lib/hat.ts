@@ -21,5 +21,3 @@ export const YOLCULAR = [
   { ad: "kiz", bin: 3, in: 6, yer: 40.5, koltuk: 0 },
   { ad: "firinci", bin: 5, in: 7, yer: 41, koltuk: 1 },
 ];
-
-export const ADIM = 1.15; // iki durak arası, ekran yüksekliği cinsinden

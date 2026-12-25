@@ -116,7 +116,8 @@ p { text-wrap: pretty; }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .dunya { height: calc(100svh * (6 * var(--adim) + 1.35)); background: var(--zemin-durak); }
+  /* --adim: iki durak arası, ekran boyu cinsinden */
+  .dunya { --adim: 1.15; height: calc(100svh * (6 * var(--adim) + 1.35)); background: var(--zemin-durak); }
   .capa { top: calc(var(--i) * var(--adim) * 100svh + 1px); scroll-margin-top: 0; }
   .ekran { position: sticky; top: var(--bar); height: var(--dh); overflow: hidden; background: var(--zemin-durak); transition: background 0.6s; }
   .dunya { --w: max(min(105vw, var(--dh) * 2.4), var(--dh) * 16 / 9); --rh: calc(var(--w) * 9 / 16); --in: calc((var(--rh) - var(--dh)) * 0.35); --isim: min(calc(var(--w) * 0.1035), calc(var(--dh) * 0.18)); }
@@ -249,4 +250,12 @@ p { text-wrap: pretty; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Dokunmatik: her kaydırışta bir durak ilerle ve orada dur */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (hover: none) and (pointer: coarse) {
+  /* proximity: durak arası ekranın yarısından kısa olduğundan duraklar tutar, Siteler bölümü serbest kayar */
+  html { scroll-snap-type: y proximity; }
+  .dunya { --adim: 0.4; height: calc(100svh * 6 * var(--adim) + 100svh - var(--bar)); }
+  .capa { width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; }
 }
