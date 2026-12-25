@@ -126,9 +126,9 @@ export default function Sayfa({ dil }: { dil: Dil }) {
       <SonDurak tabela={t.hat.son}>
         <h2>{t.iletisim.baslik}</h2>
         <div>
-          <p>{EPOSTA ? t.iletisim.metin : t.iletisim.gecici}</p>
-          {EPOSTA && <a className="eposta" href={`mailto:${EPOSTA}`}>{EPOSTA}</a>}
-          <a className={EPOSTA ? "github" : "eposta"} href={GITHUB} target="_blank" rel="me noopener">GitHub</a>
+          <p>{t.iletisim.metin}</p>
+          <a className="eposta" href={`mailto:${EPOSTA}`}>{EPOSTA}</a>
+          <a className="github" href={GITHUB} target="_blank" rel="me noopener">GitHub</a>
         </div>
       </SonDurak>
     </>

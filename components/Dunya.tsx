@@ -98,8 +98,6 @@ export default function Dunya({ adlar, hat, balon, dil, children }: Ozellik) {
       if (yakin !== son) {
         son = yakin;
         setDurak(yakin);
-        // Sıradaki resimler görünmeden önce açılsın
-        for (const p of [panolar[yakin + 1], panolar[yakin + 2]]) p?.querySelectorAll("img").forEach((r) => r.decode().catch(() => {}));
       }
       const b = Math.abs(konum - yakin) < 0.13;
       if (b !== bekler) { bekler = b; setMola(b); }
